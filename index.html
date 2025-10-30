@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TestMaster - Mukammal Test Platformasi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Barcha CSS stillari shu yerda */
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6584;
+            --accent: #36D1DC;
+            --light: #F8F9FA;
+            --dark: #343A40;
+            --success: #4CAF50;
+            --warning: #FFC107;
+            --danger: #FF5722;
+            --info: #2196F3;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            font-weight: 800;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: inline-block;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+
+        h2 {
+            color: var(--dark);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        h3 {
+            color: var(--dark);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+            font-size: 18px;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Barcha asosiy ekranlarni yashirish uchun umumiy klass */
+        .main-screen {
+            display: none;
+        }
+        
+        /* Faqat bittasini ko'rsatish uchun (JavaScript orqali qo'shiladi) */
+        .main-screen.active {
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .option-btn {
+            background-color: white;
+            padding: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-btn.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .option-btn.selected i {
+            color: white;
+            font-weight: 900;
+        }
+
+        .option-btn i {
+            font-size: 20px;
+            color: var(--primary);
+            font-weight: 400;
+        }
+
+        #result {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        #result h2 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            width: 0%; /* Boshlang'ich holat */
+        }
+
+        .question-counter {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Natija tahlilida ishlatiladi */
+        .correct-answer {
+            background-color: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .wrong-answer {
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .result-details {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .result-card h3 {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .result-card p {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .result-card p.pass {
+             color: var(--success);
+        }
+        
+        .result-card p.fail {
+             color: var(--danger);
+        }
+
+        #retake-btn {
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            margin-top: 20px;
+        }
+
+        #retake-btn:hover {
+            box-shadow: 0 8px 20px rgba(54, 209, 220, 0.4);
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+
+        .shape-1 {
+            width: 200px;
+            height: 200px;
+            background: var(--primary);
+            top: -50px;
+            right: -50px;
+        }
+
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            background: var(--secondary);
+            bottom: -30px;
+            left: -30px;
+        }
+
+        .shape-3 {
+            width: 100px;
+            height: 100px;
+            background: var(--accent);
+            top: 50%;
+            left: -20px;
+        }
+        
+        /* Timer uchun stillar */
+        .timer-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(108, 99, 255, 0.1);
+            border-radius: 12px;
+        }
+        
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .timer.warning {
+            color: var(--warning);
+        }
+        
+        .timer.danger {
+            color: var(--danger);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Savol qiyinlik darajasi */
+        .difficulty {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .difficulty-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        
+        .difficulty-easy {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+        
+        .difficulty-medium {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+        }
+        
+        .difficulty-hard {
+            background-color: rgba(255, 87, 34, 0.2);
+            color: var(--danger);
+        }
+        
+        /* Natijalarni tahlil qilish */
+        .analysis-container {
+            margin: 30px 0;
+            text-align: left;
+        }
+        
+        .analysis-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-align: center;
+        }
+        
+        .analysis-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+        
+        .analysis-item.correct {
+            border-left-color: var(--success);
+        }
+        
+        .analysis-item.incorrect {
+            border-left-color: var(--danger);
+        }
+        
+        .analysis-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .analysis-answer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .user-answer, .correct-answer-label {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+        
+        .user-answer.correct {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+        
+        .user-answer.incorrect {
+            background-color: rgba(255, 87, 34, 0.2);
+            color: var(--danger);
+        }
+        
+        .correct-answer-label {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+        
+        .explanation {
+            font-size: 0.9rem;
+            color: #555;
+            margin-top: 10px;
+            font-style: italic;
+            border-top: 1px dashed #eee;
+            padding-top: 10px;
+        }
+        
+        /* Reyting va sharhlar */
+        .rating-container {
+            margin: 30px 0;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+        
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .star {
+            font-size: 2rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .star.active,
+        .star:hover {
+            color: var(--warning);
+            transform: scale(1.2);
+        }
+        
+        .feedback-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            margin: 15px 0;
+            resize: vertical;
+            min-height: 100px;
+            font-size: 1rem;
+        }
+        
+        .feedback-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Modal oynasi */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow);
+            text-align: center;
+            z-index: 1001;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+        }
+        
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        /* Test ma'lumotlari */
+        .test-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .welcome-message p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .navigation-buttons button {
+            margin: 0;
+            flex: 1;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        /* Sozlamalar formasi */
+        .settings-form {
+            text-align: left;
+            margin: 30px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        /* Foydalanuvchi kirish formasi */
+        .user-form {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        
+        /* Responsive dizayn */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            h2 {
+                font-size: 1.6rem;
+            }
+            
+            button {
+                padding: 14px 20px;
+                font-size: 16px;
+            }
+            
+            .option-btn {
+                padding: 15px;
+                font-size: 16px;
+            }
+            
+            .timer-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .result-details {
+                flex-direction: column;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+            
+            .navigation-buttons {
+                flex-direction: column;
+            }
+            
+            .test-info {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        
+        <div class="navbar">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                TestMaster
+            </div>
+            <div class="user-info">
+                <div class="avatar" id="user-avatar">F</div>
+                <span id="username-display">Foydalanuvchi</span>
+            </div>
+        </div>
+        
+        <h1>Onlayn Test Platformasi</h1>
+        
+        <div id="user-screen" class="main-screen active">
+            <div class="welcome-message">
+                <h2>Xush kelibsiz!</h2>
+                <p>Testni boshlash uchun iltimos, ismingizni kiriting va test sozlamalarini tanlang.</p>
+            </div>
+            
+            <div class="user-form">
+                <div class="form-group">
+                    <label for="username">Ismingiz</label>
+                    <input type="text" id="username" class="form-control" placeholder="Ismingizni kiriting" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="test-time">Test vaqti (daqiqa)</label>
+                    <select id="test-time" class="form-select">
+                        <option value="5">5 daqiqa</option>
+                        <option value="10">10 daqiqa</option>
+                        <option value="20" selected>20 daqiqa</option>
+                        <option value="30">30 daqiqa</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="question-count">Savollar soni</label>
+                    <select id="question-count" class="form-select">
+                        <option value="5">5 ta savol</option>
+                        <option value="10" selected>10 ta savol</option>
+                        <option value="15">15 ta savol</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="difficulty-level">Qiyinlik darajasi</label>
+                    <select id="difficulty-level" class="form-select">
+                        <option value="all">Barcha savollar</option>
+                        <option value="easy">Oson</option>
+                        <option value="medium">O'rta</option>
+                        <option value="hard">Qiyin</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button id="save-settings-btn">
+                <i class="fas fa-save"></i>
+                Saqlash va Davom Etish
+            </button>
+        </div>
+        
+        <div id="start-screen" class="main-screen">
+            <div class="welcome-message">
+                <h2>Web Texnologiyalari Testi</h2>
+                <p id="test-description">Ushbu test orqali web dasturlash bo'yicha bilimingizni sinab ko'ring.</p>
+            </div>
+            
+            <div class="test-info">
+                <div class="result-card">
+                    <h3><i class="fas fa-question-circle"></i> Savollar</h3>
+                    <p id="total-questions-display">10</p>
+                </div>
+                <div class="result-card">
+                    <h3><i class="fas fa-clock"></i> Vaqt</h3>
+                    <p id="total-time-display">20 daq</p>
+                </div>
+                <div class="result-card">
+                    <h3><i class="fas fa-trophy"></i> Minimal ball</h3>
+                    <p>60%</p>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="start-btn">
+                    <i class="fas fa-play-circle"></i>
+                    Testni Boshlash
+                </button>
+                <button id="settings-btn" class="btn-outline">
+                    <i class="fas fa-cog"></i>
+                    Sozlamalarni O'zgartirish
+                </button>
+            </div>
+        </div>
+        
+        <div id="quiz-container" class="main-screen">
+            <div class="timer-container">
+                <div class="timer" id="timer">
+                    <i class="fas fa-clock"></i>
+                    <span id="time-left">20:00</span>
+                </div>
+                <div class="difficulty">
+                    <span>Qiyinlik:</span>
+                    <span class="difficulty-badge" id="difficulty-badge">O'rta</span>
+                </div>
+            </div>
+            
+            <div class="question-counter">Savol <span id="current-question">1</span> / <span id="total-questions">10</span></div>
+            <h2 id="question-text">Savol matni...</h2>
+            <div class="options" id="options-container">
+                </div>
+            
+            <div class="navigation-buttons">
+                <button id="prev-btn" class="btn-outline">
+                    <i class="fas fa-arrow-left"></i>
+                    Oldingi Savol
+                </button>
+                <button id="next-btn">
+                    Keyingi Savol
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <button id="finish-btn" class="hidden">
+                    <i class="fas fa-flag-checkered"></i>
+                    Testni Yakunlash
+                </button>
+            </div>
+        </div>
+        
+        <div id="result" class="main-screen">
+            <h2>Test Natijalari</h2>
+            
+            <div class="result-details">
+                <div class="result-card">
+                    <h3>To'g'ri Javoblar</h3>
+                    <p id="correct-answers">0</p>
+                </div>
+                <div class="result-card">
+                    <h3>Umumiy Savollar</h3>
+                    <p id="total-questions-result">0</p>
+                </div>
+                <div class="result-card">
+                    <h3>Natija</h3>
+                    <p id="percentage">0%</p>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            
+            <div class="rating-container">
+                <h3>Testni baholang:</h3>
+                <div class="stars" id="stars">
+                    <span class="star" data-rating="1"><i class="fas fa-star"></i></span>
+                    <span class="star" data-rating="2"><i class="fas fa-star"></i></span>
+                    <span class="star" data-rating="3"><i class="fas fa-star"></i></span>
+                    <span class="star" data-rating="4"><i class="fas fa-star"></i></span>
+                    <span class="star" data-rating="5"><i class="fas fa-star"></i></span>
+                </div>
+                <textarea class="feedback-input" id="feedback-input" placeholder="Sharhingizni qoldiring (ixtiyoriy)"></textarea>
+                <button id="submit-feedback-btn">
+                    <i class="fas fa-paper-plane"></i>
+                    Sharhni Yuborish
+                </button>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="retake-btn">
+                    <i class="fas fa-redo-alt"></i>
+                    Yana Takrorlash
+                </button>
+                <button id="analysis-btn" class="btn-secondary">
+                    <i class="fas fa-chart-bar"></i>
+                    Natijalarni Tahlil Qilish
+                </button>
+                <button id="new-test-btn" class="btn-outline">
+                    <i class="fas fa-plus"></i>
+                    Yangi Test (Sozlamalar)
+                </button>
+            </div>
+        </div>
+        
+        <div id="analysis-screen" class="main-screen">
+            <h2>Test Tahlili</h2>
+            
+            <div class="analysis-container" id="analysis-container">
+                </div>
+            
+            <button id="back-to-results">
+                <i class="fas fa-arrow-left"></i>
+                Natijalarga Qaytish
+            </button>
+        </div>
+    </div>
+
+    <div id="timeout-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Vaqt Tugadi!</h2>
+            <p>Test uchun ajratilgan vaqt tugadi. Javoblaringiz avtomatik ravishda yuborildi.</p>
+            <div class="modal-buttons">
+                <button id="view-results-btn">
+                    Natijalarni Ko'rish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Savollar bazasi (Kengaytirilgan va to'g'rilangan)
+        const allQuestions = [
+            {
+                question: "HTML qisqartmasi nimani anglatadi?",
+                options: [
+                    "HyperText Markup Language", 
+                    "High-Level Text Machine Language", 
+                    "Hyperlink and Text Markup Language", 
+                    "Home Tool Markup Language"
+                ],
+                answer: 0,
+                difficulty: "easy",
+                explanation: "HTML (HyperText Markup Language) - bu web sahifalar strukturasi va mazmunini belgilash uchun ishlatiladigan standart belgilash tili."
+            },
+            {
+                question: "CSS-da 'padding' nima uchun ishlatiladi?",
+                options: [
+                    "Elementning tashqi chegarasi (margin)", 
+                    "Elementning ichki bo'sh joyi (content va border orasida)", 
+                    "Elementning foni rangi", 
+                    "Matn shriftini o'zgartirish"
+                ],
+                answer: 1,
+                difficulty: "easy",
+                explanation: "Padding - bu elementning kontenti va uning chegarasi (border) orasidagi bo'sh joy."
+            },
+            {
+                question: "JavaScript-da o'zgaruvchi e'lon qilish uchun qaysi kalit so'z ISHLATILMAYDI?",
+                options: ["var", "let", "const", "def"],
+                answer: 3,
+                difficulty: "easy",
+                explanation: "'var', 'let' va 'const' JavaScript-da o'zgaruvchilar e'lon qilish uchun ishlatiladi. 'def' esa Python kabi boshqa tillarda funksiya e'lon qilish uchun ishlatiladi."
+            },
+            {
+                question: "'===' operatori '==' operatoridan qanday farq qiladi?",
+                options: [
+                    "Hech qanday farqi yo'q", 
+                    "'===' faqat qiymatlarni taqqoslaydi", 
+                    "'===' qiymatlarni ham, ularning turlarini ham taqqoslaydi", 
+                    "'==' turlarni taqqoslaydi"
+                ],
+                answer: 2,
+                difficulty: "medium",
+                explanation: "'==' (Equality) operatori qiymatlarni taqqoslaydi, kerak bo'lsa turlarini o'zgartiradi. '===' (Strict Equality) operatori esa qiymatlarni ham, ularning turlarini ham o'zgartirmasdan taqqoslaydi."
+            },
+            {
+                question: "DOM nima?",
+                options: [
+                    "Document Object Model - HTML hujjatining daraxtsimon modeli", 
+                    "Data Object Model - Ma'lumotlar bazasi modeli", 
+                    "Design Object Model - Dizayn uchun model", 
+                    "JavaScript kutubxonasi"
+                ],
+                answer: 0,
+                difficulty: "medium",
+                explanation: "DOM (Document Object Model) - bu HTML va XML hujjatlarining daraqsimon modeli bo'lib, dasturlar hujjat tarkibi, struktura va uslubini o'zgartirish imkoniyatiga ega."
+            },
+            {
+                question: "ReactJS nima?",
+                options: [
+                    "Foydalanuvchi interfeyslarini yaratish uchun JavaScript kutubxonasi", 
+                    "Server tomonida ishlaydigan dasturlash tili", 
+                    "Ma'lumotlar bazasini boshqarish tizimi", 
+                    "CSS preprotsessori"
+                ],
+                answer: 0,
+                difficulty: "hard",
+                explanation: "React - bu Facebook tomonidan ishlab chiqilgan, foydalanuvchi interfeyslarini (UI) yaratish uchun ishlatiladigan ochiq manbali JavaScript kutubxonasi."
+            },
+            {
+                question: "API qisqartmasi nimani anglatadi?",
+                options: [
+                    "Advanced Programming Interface", 
+                    "Application Programming Interface", 
+                    "Automated Program Interaction", 
+                    "Application Process Integration"
+                ],
+                answer: 1,
+                difficulty: "medium",
+                explanation: "API (Application Programming Interface) - bu ikki yoki undan ortiq kompyuter dasturlarining bir-biri bilan aloqa qilishiga imkon beruvchi dasturiy ta'minot vositachisi."
+            },
+            {
+                question: "Git nima?",
+                options: [
+                    "Taqsimlangan versiya nazorati tizimi", 
+                    "Web server dasturi", 
+                    "JavaScript freymvorki", 
+                    "Grafik dizayn vositasi"
+                ],
+                answer: 0,
+                difficulty: "medium",
+                explanation: "Git - bu loyiha fayllarining o'zgarishlarini kuzatib borish va boshqarish uchun ishlatiladigan eng mashhur taqsimlangan versiya nazorati tizimi."
+            },
+            {
+                question: "Qaysi HTML tegi sahifaga JavaScript faylini ulash uchun ishlatiladi?",
+                options: [
+                    "<javascript>", 
+                    "<js>", 
+                    "<script>", 
+                    "<link>"
+                ],
+                answer: 2,
+                difficulty: "easy",
+                explanation: "<script> tegi HTML sahifaga JavaScript kodini joylashtirish yoki tashqi .js faylni ulash uchun ishlatiladi."
+            },
+            {
+                question: "CSS Flexbox nima uchun ishlatiladi?",
+                options: [
+                    "Elementlarni bir o'lchovli (1D) joylashtirish tartibi uchun", 
+                    "Elementlarni ikki o'lchovli (2D) joylashtirish uchun (Grid)", 
+                    "Animatsiyalar yaratish uchun", 
+                    "Matn shriftlarini boshqarish uchun"
+                ],
+                answer: 0,
+                difficulty: "medium",
+                explanation: "CSS Flexbox - bu elementlarni bir o'lchovli (bir qator yoki bir ustun bo'ylab) joylashtirish, tekislash va taqsimlash uchun mo'ljallangan CSS tartibi modeli."
+            },
+            {
+                question: "AJAX nima?",
+                options: [
+                    "Asynchronous JavaScript and XML",
+                    "Advanced JavaScript and XML",
+                    "Automatic JavaScript and XML",
+                    "Application JavaScript and XML"
+                ],
+                answer: 0,
+                difficulty: "hard",
+                explanation: "AJAX (Asynchronous JavaScript and XML) - bu sahifani qayta yuklamasdan server bilan ma'lumot almashish imkonini beruvchi web texnologiyalari to'plami."
+            },
+            {
+                question: "HTML5da video qo'shish uchun qaysi teg to'g'ri?",
+                options: [
+                    "<media src='video.mp4'>", 
+                    "<movie src='video.mp4'>", 
+                    "<video src='video.mp4'></video>", 
+                    "<source src='video.mp4' type='video'>"
+                ],
+                answer: 2,
+                difficulty: "easy",
+                explanation: "HTML5 da video elementini qo'shish uchun <video> tegi ishlatiladi. 'src' atributi esa video manbasini ko'rsatadi."
+            },
+            {
+                question: "CSS-da 'box-sizing: border-box;' nima qiladi?",
+                options: [
+                    "Elementning kengligi va balandligiga padding va borderni qo'shmaydi", 
+                    "Elementning kengligi va balandligiga padding va borderni qo'shib hisoblaydi", 
+                    "Element atrofida soya yaratadi", 
+                    "Elementni sahifada markazlashtiradi"
+                ],
+                answer: 1,
+                difficulty: "hard",
+                explanation: "'border-box' qiymati elementning umumiy kengligi va balandligi uning 'width' va 'height' qiymatlariga padding va borderni ham o'z ichiga olishini ta'minlaydi."
+            },
+            {
+                question: "JavaScript'da 'localStorage' nima?",
+                options: [
+                    "Serverdagi ma'lumotlar bazasi", 
+                    "Faqat bitta sessiya uchun ma'lumot saqlaydi", 
+                    "Brauzerda ma'lumotlarni muddatsiz saqlaydi (o'chirilmaguncha)", 
+                    "Vaqtinchalik o'zgaruvchi"
+                ],
+                answer: 2,
+                difficulty: "medium",
+                explanation: "localStorage - bu web saqlash (Web Storage) API'sining bir qismi bo'lib, brauzerda ma'lumotlarni yopilishidan keyin ham saqlab qoladi (muddatsiz)."
+            },
+            {
+                question: "Qaysi biri CSS preprotsessori emas?",
+                options: [
+                    "SASS", 
+                    "LESS", 
+                    "Stylus", 
+                    "jQuery"
+                ],
+                answer: 3,
+                difficulty: "medium",
+                explanation: "SASS, LESS va Stylus CSS preprotsessorlari bo'lib, CSS yozishni osonlashtiradi. jQuery esa JavaScript kutubxonasi."
+            }
+        ];
+
+        // Dastur o'zgaruvchilari
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let timer = null;
+        let timeLeft = 0;
+        let selectedRating = 0;
+        let username = "Foydalanuvchi";
+        let testSettings = {
+            time: 20,
+            questionCount: 10,
+            difficulty: "all"
+        };
+        let filteredQuestions = [];
+
+        // DOM elementlari
+        const userScreen = document.getElementById('user-screen');
+        const startScreen = document.getElementById('start-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultDiv = document.getElementById('result');
+        const analysisScreen = document.getElementById('analysis-screen');
+        
+        // Barcha asosiy ekranlarni yig'ish
+        const mainScreens = document.querySelectorAll('.main-screen');
+
+        // User Screen elementlari
+        const usernameInput = document.getElementById('username');
+        const testTimeSelect = document.getElementById('test-time');
+        const questionCountSelect = document.getElementById('question-count');
+        const difficultyLevelSelect = document.getElementById('difficulty-level');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+        
+        // Navbar elementlari
+        const usernameDisplay = document.getElementById('username-display');
+        const userAvatar = document.getElementById('user-avatar');
+
+        // Start Screen elementlari
+        const startBtn = document.getElementById('start-btn');
+        const settingsBtn = document.getElementById('settings-btn');
+        const totalQuestionsDisplay = document.getElementById('total-questions-display');
+        const totalTimeDisplay = document.getElementById('total-time-display');
+
+        // Quiz Container elementlari
+        const timeLeftElement = document.getElementById('time-left');
+        const timerElement = document.getElementById('timer');
+        const difficultyBadge = document.getElementById('difficulty-badge');
+        const currentQuestionElement = document.getElementById('current-question');
+        const totalQuestionsCountElement = document.getElementById('total-questions');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const finishBtn = document.getElementById('finish-btn');
+
+        // Result Screen elementlari
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const totalQuestionsElement = document.getElementById('total-questions-result');
+        const percentageElement = document.getElementById('percentage');
+        const progressBar = document.getElementById('progress-bar');
+        const starsContainer = document.getElementById('stars');
+        const feedbackInput = document.getElementById('feedback-input');
+        const submitFeedbackBtn = document.getElementById('submit-feedback-btn');
+        const retakeBtn = document.getElementById('retake-btn');
+        const analysisBtn = document.getElementById('analysis-btn');
+        const newTestBtn = document.getElementById('new-test-btn');
+
+        // Analysis Screen elementlari
+        const analysisContainer = document.getElementById('analysis-container');
+        const backToResultsBtn = document.getElementById('back-to-results');
+        
+        // Modal elementlari
+        const timeoutModal = document.getElementById('timeout-modal');
+        const viewResultsBtn = document.getElementById('view-results-btn');
+
+        // --- Yordamchi Funksiyalar ---
+        
+        /**
+         * Kerakli ekranni ko'rsatib, qolganlarini yashiradi
+         * @param {string} screenId Ko'rsatilishi kerak bo'lgan ekran IDsi
+         */
+        function showScreen(screenId) {
+            mainScreens.forEach(screen => {
+                if (screen.id === screenId) {
+                    screen.classList.add('active');
+                } else {
+                    screen.classList.remove('active');
+                }
+            });
+            window.scrollTo(0, 0); // Har ekran almashganda yuqoriga o'tish
+        }
+        
+        /**
+         * Soniyalarni 'daqiqa:soniya' (MM:SS) formatiga o'tkazadi
+         * @param {number} seconds Umumiy soniyalar
+         */
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+        
+        /**
+         * Massiv (array) elementlarini aralashtiradi (Fisher-Yates shuffle)
+         * @param {Array} array Aralashtirilishi kerak bo'lgan massiv
+         */
+        function shuffleArray(array) {
+            let currentIndex = array.length,  randomIndex;
+            // Hali aralashtirilmagan elementlar qolguncha
+            while (currentIndex != 0) {
+                // Qolgan elementlardan birini tanlash
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                // Va uni joriy element bilan almashtirish
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // --- Asosiy Funksiyalar ---
+
+        /**
+         * Sozlamalarni saqlash va test boshlash ekraniga o'tish
+         */
+        function saveSettings() {
+            const name = usernameInput.value.trim();
+            if (name) {
+                username = name;
+            }
+            
+            // Global sozlamalarni yangilash
+            testSettings.time = parseInt(testTimeSelect.value);
+            testSettings.questionCount = parseInt(questionCountSelect.value);
+            testSettings.difficulty = difficultyLevelSelect.value;
+            
+            // Navbar va Start Screen-dagi ma'lumotlarni yangilash
+            usernameDisplay.textContent = username;
+            userAvatar.textContent = username.charAt(0).toUpperCase();
+            totalQuestionsDisplay.textContent = testSettings.questionCount;
+            totalTimeDisplay.textContent = `${testSettings.time} daq`;
+            
+            showScreen('start-screen');
+        }
+        
+        /**
+         * Testni boshlash (savollarni filtrlash, taymerni ishga tushirish)
+         */
+        function startQuiz() {
+            // O'zgaruvchilarni qayta o'rnatish
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // Savollarni filtrlash
+            let tempQuestions = allQuestions;
+            if (testSettings.difficulty !== 'all') {
+                tempQuestions = allQuestions.filter(q => q.difficulty === testSettings.difficulty);
+            }
+            
+            // Savollarni aralashtirish va kerakli miqdorda kesib olish
+            filteredQuestions = shuffleArray([...tempQuestions]).slice(0, testSettings.questionCount);
+            
+            // Agar filtr natijasida savollar soni 0 bo'lsa
+            if (filteredQuestions.length === 0) {
+                 alert("Tanlangan sozlamalar bo'yicha savollar topilmadi. Boshqa sozlamalarni tanlang.");
+                 showScreen('user-screen');
+                 return;
+            }
+            
+            // Foydalanuvchi javoblari massivini bo'shatish
+            userAnswers = new Array(filteredQuestions.length).fill(null);
+            
+            // UI-ni yangilash
+            totalQuestionsCountElement.textContent = filteredQuestions.length;
+            
+            // Birinchi savolni ko'rsatish
+            showQuestion(currentQuestionIndex);
+            
+            // Taymerni sozlash va ishga tushirish
+            timeLeft = testSettings.time * 60;
+            startTimer();
+            
+            // Test ekraniga o'tish
+            showScreen('quiz-container');
+        }
+
+        /**
+         * Kerakli indeksdagi savolni ekranga chiqarish
+         * @param {number} index Ko'rsatilishi kerak bo'lgan savol indeksi
+         */
+        function showQuestion(index) {
+            // Joriy savol obyektini olish
+            const question = filteredQuestions[index];
+            
+            // Savol matnini yangilash
+            questionTextElement.textContent = question.question;
+            
+            // Qiyinlik darajasini yangilash
+            difficultyBadge.textContent = question.difficulty;
+            difficultyBadge.className = 'difficulty-badge'; // Avvalgi klasslarni tozalash
+            difficultyBadge.classList.add(`difficulty-${question.difficulty}`);
+            
+            // Savol raqamini yangilash
+            currentQuestionElement.textContent = index + 1;
+            
+            // Javob variantlarini tozalash
+            optionsContainer.innerHTML = '';
+            
+            // Yangi javob variantlarini qo'shish
+            question.options.forEach((option, optionIndex) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.innerHTML = `<i class="far fa-circle"></i> <span>${option}</span>`;
+                
+                // Variant bosilganda `selectAnswer` funksiyasini chaqirish
+                button.addEventListener('click', () => selectAnswer(index, optionIndex));
+                
+                // Agar bu savolga avval javob berilgan bo'lsa, uni belgilash
+                if (userAnswers[index] === optionIndex) {
+                    button.classList.add('selected');
+                    button.querySelector('i').className = 'fas fa-check-circle';
+                }
+                
+                optionsContainer.appendChild(button);
+            });
+            
+            // Navigatsiya tugmalarini sozlash
+            prevBtn.classList.toggle('hidden', index === 0);
+            nextBtn.classList.toggle('hidden', index === filteredQuestions.length - 1);
+            finishBtn.classList.toggle('hidden', index !== filteredQuestions.length - 1);
+        }
+
+        /**
+         * Javobni tanlash va saqlash
+         * @param {number} questionIndex Joriy savol indeksi
+         * @param {number} optionIndex Tanlangan javob indeksi
+         */
+        function selectAnswer(questionIndex, optionIndex) {
+            // Javobni massivga saqlash
+            userAnswers[questionIndex] = optionIndex;
+            
+            // Barcha tugmalardan 'selected' klassini olib tashlash
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                btn.querySelector('i').className = 'far fa-circle';
+            });
+            
+            // Bosilgan tugmaga 'selected' klassini qo'shish
+            const selectedButton = optionsContainer.children[optionIndex];
+            selectedButton.classList.add('selected');
+            selectedButton.querySelector('i').className = 'fas fa-check-circle';
+        }
+
+        /**
+         * Taymerni ishga tushirish va har soniyada yangilash
+         */
+        function startTimer() {
+            // Avvalgi taymerni tozalash (agar mavjud bo'lsa)
+            clearInterval(timer);
+            
+            // Taymer qiymatini darhol ko'rsatish
+            timeLeftElement.textContent = formatTime(timeLeft);
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timeLeftElement.textContent = formatTime(timeLeft);
+                
+                // Ogohlantirish ranglarini sozlash
+                timerElement.classList.remove('warning', 'danger');
+                if (timeLeft <= 60 && timeLeft > 20) {
+                    timerElement.classList.add('warning');
+                } else if (timeLeft <= 20) {
+                    timerElement.classList.add('danger');
+                }
+                
+                // Vaqt tugaganda
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timeoutModal.classList.remove('hidden'); // Modalni ko'rsatish
+                    finishQuiz(); // Testni avtomatik yakunlash
+                }
+            }, 1000);
+        }
+        
+        /**
+         * Testni yakunlash, natijalarni hisoblash va ko'rsatish
+         */
+        function finishQuiz() {
+            // Taymerni to'xtatish
+            clearInterval(timer);
+            
+            // Natijalarni hisoblash
+            score = 0;
+            for (let i = 0; i < filteredQuestions.length; i++) {
+                if (userAnswers[i] === filteredQuestions[i].answer) {
+                    score++;
+                }
+            }
+            
+            const percentage = (score / filteredQuestions.length) * 100;
+            
+            // Natijalar ekranini yangilash
+            correctAnswersElement.textContent = score;
+            totalQuestionsElement.textContent = filteredQuestions.length;
+            percentageElement.textContent = `${percentage.toFixed(0)}%`;
+            
+            // Natijaga qarab rang berish
+            percentageElement.classList.remove('pass', 'fail');
+            if (percentage >= 60) {
+                percentageElement.classList.add('pass');
+            } else {
+                percentageElement.classList.add('fail');
+            }
+
+            // Progress barni yangilash
+            // Buni 'setTimeout' bilan qilish animatsiyani silliq ko'rsatadi
+            setTimeout(() => {
+                progressBar.style.width = `${percentage}%`;
+            }, 300);
+
+            // Natijalar ekraniga o'tish
+            showScreen('result');
+        }
+
+        /**
+         * Test tahlilini yaratish va ko'rsatish
+         */
+        function showAnalysis() {
+            // Tahlil konteynerini tozalash
+            analysisContainer.innerHTML = '';
+            
+            filteredQuestions.forEach((question, index) => {
+                const userAnswerIndex = userAnswers[index];
+                const correctAnswerIndex = question.answer;
+                const isCorrect = userAnswerIndex === correctAnswerIndex;
+                
+                const item = document.createElement('div');
+                item.className = `analysis-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                
+                let answerHtml = '';
+                
+                // Foydalanuvchi javob berganda
+                if (userAnswerIndex !== null) {
+                    answerHtml = `
+                        <div class="analysis-answer">
+                            <span class="user-answer ${isCorrect ? 'correct' : 'incorrect'}">
+                                <strong>Sizning javobingiz:</strong> ${question.options[userAnswerIndex]}
+                            </span>
+                            ${!isCorrect ? `
+                            <span class="correct-answer-label">
+                                <strong>To'g'ri javob:</strong> ${question.options[correctAnswerIndex]}
+                            </span>` : ''}
+                        </div>
+                    `;
+                } 
+                // Foydalanuvchi javob bermaganda (vaqt tugagan bo'lishi mumkin)
+                else {
+                    answerHtml = `
+                        <div class="analysis-answer">
+                            <span class="user-answer incorrect">
+                                <strong>Sizning javobingiz:</strong> (Javob berilmagan)
+                            </span>
+                            <span class="correct-answer-label">
+                                <strong>To'g'ri javob:</strong> ${question.options[correctAnswerIndex]}
+                            </span>
+                        </div>
+                    `;
+                }
+
+                item.innerHTML = `
+                    <p class="analysis-question">${index + 1}. ${question.question}</p>
+                    ${answerHtml}
+                    <p class="explanation"><strong>Izoh:</strong> ${question.explanation}</p>
+                `;
+                
+                analysisContainer.appendChild(item);
+            });
+            
+            // Tahlil ekraniga o'tish
+            showScreen('analysis-screen');
+        }
+        
+        /**
+         * Baholash yulduzchalarini boshqarish
+         * @param {number} rating Tanlangan reyting (1-5)
+         */
+        function handleRating(rating) {
+            selectedRating = rating;
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+        
+        /**
+         * Sharhni "yuborish" (konsolga chiqarish)
+         */
+        function submitFeedback() {
+            const feedback = feedbackInput.value;
+            
+            if (selectedRating === 0 && !feedback.trim()) {
+                alert("Iltimos, baho bering yoki sharh qoldiring.");
+                return;
+            }
+            
+            console.log("--- Test Sharhi ---");
+            console.log("Baho:", selectedRating, "yulduz");
+            console.log("Sharh:", feedback);
+            
+            alert("Sharhingiz uchun rahmat!");
+            
+            // Formani tozalash va tugmani o'chirish
+            feedbackInput.value = '';
+            handleRating(0); // Yulduzlarni tozalash
+            submitFeedbackBtn.disabled = true;
+            submitFeedbackBtn.textContent = 'Rahmat!';
+        }
+        
+        // --- Voqea (Event) Tinglovchilari ---
+
+        // Dastur yuklanganda
+        document.addEventListener('DOMContentLoaded', () => {
+            // Boshlang'ich ekranni ko'rsatish
+            showScreen('user-screen');
+            
+            // Sozlamalarni saqlash tugmasi
+            saveSettingsBtn.addEventListener('click', saveSettings);
+            
+            // Testni boshlash tugmasi
+            startBtn.addEventListener('click', startQuiz);
+            
+            // Sozlamalarga qaytish tugmasi
+            settingsBtn.addEventListener('click', () => showScreen('user-screen'));
+            
+            // Keyingi savol
+            nextBtn.addEventListener('click', () => {
+                if (currentQuestionIndex < filteredQuestions.length - 1) {
+                    currentQuestionIndex++;
+                    showQuestion(currentQuestionIndex);
+                }
+            });
+            
+            // Oldingi savol
+            prevBtn.addEventListener('click', () => {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    showQuestion(currentQuestionIndex);
+                }
+            });
+            
+            // Testni yakunlash
+            finishBtn.addEventListener('click', () => {
+                // Foydalanuvchidan tasdiqlash so'rash
+                if (confirm("Testni yakunlashga ishonchingiz komilmi?")) {
+                    finishQuiz();
+                }
+            });
+            
+            // Testni qayta topshirish
+            retakeBtn.addEventListener('click', startQuiz);
+            
+            // Tahlilni ko'rish
+            analysisBtn.addEventListener('click', showAnalysis);
+            
+            // Yangi test (sozlamalarga qaytish)
+            newTestBtn.addEventListener('click', () => {
+                 // Sharh tugmasini qayta yoqish
+                submitFeedbackBtn.disabled = false;
+                submitFeedbackBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Sharhni Yuborish';
+                handleRating(0); // Yulduzlarni tozalash
+                feedbackInput.value = '';
+                
+                showScreen('user-screen');
+            });
+            
+            // Tahlildan natijalarga qaytish
+            backToResultsBtn.addEventListener('click', () => showScreen('result'));
+            
+            // Vaqt tugaganda modal-dagi tugma
+            viewResultsBtn.addEventListener('click', () => {
+                timeoutModal.classList.add('hidden');
+                showScreen('result'); // Natijalar ekrani
+            });
+            
+            // Yulduzchalarni bosish (event delegation)
+            starsContainer.addEventListener('click', (e) => {
+                const star = e.target.closest('.star');
+                if (star) {
+                    handleRating(parseInt(star.dataset.rating));
+                }
+            });
+            
+            // Sharhni yuborish
+            submitFeedbackBtn.addEventListener('click', submitFeedback);
+        });
+    </script>
+</body>
+</html>
